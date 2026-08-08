@@ -1,0 +1,6 @@
+# Build artifacts produced by arm64-build/build.sh and arm64-build/repack.sh
+# (the 141 MB repacked bundle is generated locally and as a CI artifact; it is
+# not committed to the repository).
+dist/
+arm64-build/.zig-cache/
+arm64-build/build/

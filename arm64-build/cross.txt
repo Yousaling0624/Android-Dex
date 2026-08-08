@@ -1,0 +1,20 @@
+[binaries]
+c = ['/tmp/zig/zig', 'cc']
+cpp = ['/tmp/zig/zig', 'c++']
+ar = ['/tmp/zig/zig', 'ar']
+ranlib = ['/tmp/zig/zig', 'ranlib']
+strip = ['/tmp/zig/zig', 'strip']
+windres = ['/tmp/adx-arm64/bin/windres']
+pkg-config = 'pkg-config'
+
+[built-in options]
+c_args = ['-target', 'aarch64-windows-gnu', '-O2']
+c_link_args = ['-target', 'aarch64-windows-gnu']
+cpp_args = ['-target', 'aarch64-windows-gnu', '-O2']
+cpp_link_args = ['-target', 'aarch64-windows-gnu']
+
+[host_machine]
+system = 'windows'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'

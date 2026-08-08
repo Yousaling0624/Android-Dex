@@ -1,0 +1,62 @@
+name: Build ARM64 Windows scrcpy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'arm64-build/**'
+
+concurrency:
+  group: arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc cmake ninja-build
+          pip install --user meson
+
+      - name: Cache zig toolchain
+        uses: actions/cache@v4
+        with:
+          path: /tmp/zig
+          key: zig-0.16.0
+
+      - name: Download official Windows release (for scrcpy-server.jar)
+        run: |
+          curl -sL -o /tmp/adx_win.zip \
+            https://github.com/Shrey113/Android-Dex/releases/latest/download/Android_Dex_Windows.zip
+          python3 -m zipfile -e /tmp/adx_win.zip /tmp/adx_win
+
+      - name: Build ARM64 scrcpy from source
+        run: |
+          chmod +x arm64-build/build.sh
+          RELEASE_DIR=/tmp/adx_win/Android_Dex ./arm64-build/build.sh
+
+      - name: Repack release bundle
+        run: |
+          chmod +x arm64-build/repack.sh
+          RELEASE_ZIP=/tmp/adx_win.zip \
+          SCRCPY_ARM64=/tmp/adx-arm64/out/scrcpy.exe \
+          ./arm64-build/repack.sh
+
+      - name: Upload ARM64 bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android_Dex_Windows_ARM64
+          path: dist/Android_Dex_Windows_ARM64.zip
+          retention-days: 14

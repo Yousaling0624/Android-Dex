@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# meson->zig rc bridge. Emits an arch-neutral .res file at the requested path
+# (lld-link embeds .res content regardless of extension).
+ZRC=/tmp/zig/zig
+for a in "$@"; do
+  case "$a" in
+    --version|-v) echo "GNU windres (zig shim) 2.39.0"; exit 0;;
+    --help|-h) echo "GNU windres usage: windres [options] input.rc"; exit 0;;
+  esac
+done
+args=(); input=""; output=""; state=""
+for a in "$@"; do
+  case "$a" in
+    --preprocessor-arg=-MD) continue;;
+    --preprocessor-arg=-MF*) continue;;
+    --preprocessor-arg=-MQ*) continue;;
+    --preprocessor-arg=-I*) args+=(/i "${a#--preprocessor-arg=-I}"); continue;;
+    --preprocessor-arg=-D*) args+=(/d "${a#--preprocessor-arg=-D}"); continue;;
+  esac
+  if [ -n "$state" ]; then
+    case "$state" in
+      input)  input="$a";;
+      output) output="$a";;
+      define) args+=(/d "$a");;
+      incdir) args+=(/i "$a");;
+    esac
+    state=""; continue
+  fi
+  case "$a" in
+    /nologo) ;;
+    /fo*) output="${a#/fo}";;
+    /d*)   args+=(/d "${a#/d}");;
+    /i*)   args+=(/i "${a#/i}");;
+    /*)    args+=("$a");;
+    --input-format=*|--output-format=*) ;;
+    -i|--input) state=input;;
+    -o|--output) state=output;;
+    -D|--define) state=define;;
+    -I|--include-dir) state=incdir;;
+    -D*) args+=(/d "${a#-D}");;
+    -I*) args+=(/i "${a#-I}");;
+    --define=*) args+=(/d "${a#--define=}");;
+    --include-dir=*) args+=(/i "${a#--include-dir=}");;
+    --*) ;;
+    *) if [ -z "$input" ]; then input="$a"; elif [ -z "$output" ]; then output="$a"; fi;;
+  esac
+done
+[ -n "$input" ] || { echo "windres: no input" >&2; exit 1; }
+[ -n "$output" ] || output="${input%.rc}.o"
+tmp="${output}.res.tmp"
+"$ZRC" rc "${args[@]}" /fo "$tmp" "$input" || { rm -f "$tmp"; exit 1; }
+mv -f "$tmp" "$output"

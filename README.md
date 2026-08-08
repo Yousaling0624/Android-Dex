@@ -18,6 +18,7 @@ Mirror apps, control your phone, stream audio, manage media, launch multiple And
 | :--- | :--- |
 | **ADB Device Manager** | [Main System Project](https://github.com/Shrey113/Adb-Device-Manager-2) |
 | **Windows** | [android_dex_win.zip](https://github.com/Shrey113/Android-Dex/releases/latest/download/Android_Dex_Windows.zip) |
+| **Windows on ARM (ARM64)** | [Android_Dex_Windows_ARM64.zip](doc/ARM64.md) — native ARM64 `scrcpy.exe` |
 | **Linux** | ⌛ under development |
 
 ---
@@ -58,6 +59,7 @@ Check out these detailed guides to understand exactly how Android DEX works unde
 5. **[Error Handling](doc/ERROR_HANDLING.md)** : User-facing messaging pipelines and full fallback reference.
 6. **[System Modules](doc/MODULES.md)** : Internal component roles, public APIs, and singletons.
 7. **[Device Manager](doc/DEVICE_MANAGER.md)** : ADB device selection, UI dialogs, and IP connections.
+8. **[Windows ARM64 Support](doc/ARM64.md)** : Native ARM64 scrcpy build and repackaging.
 
 
 ---
