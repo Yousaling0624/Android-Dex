@@ -2,12 +2,18 @@
 # Build the Windows ARM64 package of Android-Dex.
 #
 # Strategy: the official Android_Dex_Windows.zip ships a x64 scrcpy stack in
-# Build_copy/adb-windows/. We cross-compile scrcpy v4.1 for aarch64-windows-gnu
-# with zig (zig cc + lld, linking the MSVC-format .lib import libraries of the
-# BtbN winarm64 FFmpeg build and the SDL3 VC devel package), then swap only the
+# Build_copy/adb-windows/. We cross-compile scrcpy for aarch64-windows-gnu with
+# zig (zig cc + lld, linking the MSVC-format .lib import libraries of the BtbN
+# winarm64 FFmpeg build and the SDL3 VC devel package), then swap only the
 # native tools under adb-windows/ with native ARM64 ones. Everything else (the
 # x64 Flutter shell, adb.exe, scrcpy-server, JARs/APK) stays untouched and runs
 # under Windows 11 ARM64 emulation; only scrcpy gets native speed.
+#
+# SCRCPY_VERSION must EXACTLY match the scrcpy-server bundled in the official
+# zip: since scrcpy 3.1 the client/server stream protocol is versioned and a
+# mismatch makes the mirror fail. The official zip currently ships scrcpy 4.0
+# (verified: client string "scrcpy 4.0", server jar built from commit 048c747c
+# "Bump version to 4.0"); if the upstream app bumps its server, this must too.
 #
 # Requirements on the build host (Linux or macOS, e.g. ubuntu-latest CI):
 #   curl unzip tar python3 (zipfile) meson ninja pkg-config
@@ -28,7 +34,7 @@ DEPS="$WORK/deps"
 SRC="$WORK/src"
 DIST="$WORK/dist"
 
-SCRCYP_VERSION=4.1
+SCRCYP_VERSION=4.0
 ZIG_VERSION=0.16.0
 SDL3_VERSION=3.4.14
 FFMPEG_BUILD=ffmpeg-n8.1-latest-winarm64-gpl-shared-8.1
@@ -67,10 +73,10 @@ zig version
 
 # ---------------------------------------------------------------- scrcpy source
 log "scrcpy v${SCRCYP_VERSION} source"
-fetch "$SCRCYP_URL" "$DL/scrcpy.tar.gz"
+fetch "$SCRCYP_URL" "$DL/scrcpy-${SCRCYP_VERSION}.tar.gz"
 SCRCYP_DIR="$SRC/scrcpy-${SCRCYP_VERSION}"
 if [ ! -d "$SCRCYP_DIR" ]; then
-    mkdir -p "$SRC" && tar -xzf "$DL/scrcpy.tar.gz" -C "$SRC"
+    mkdir -p "$SRC" && tar -xzf "$DL/scrcpy-${SCRCYP_VERSION}.tar.gz" -C "$SRC"
 fi
 
 # ---------------------------------------------------------------- FFmpeg winarm64
@@ -213,6 +219,20 @@ unzip -q -o "$DL/android_dex_windows.zip" -d "$APP_DIR"
 
 SWAP="$APP_DIR/Android_Dex/Build_copy/adb-windows"
 [ -d "$SWAP" ] || die "adb-windows/ not found in upstream zip (layout changed?)"
+
+# client/server version consistency: the official zip bundles its own scrcpy
+# stack (x64 client + server jar); our swapped client MUST match the official
+# server's version. If upstream bumps the app and its server, this check fails
+# loudly instead of shipping a mismatched mirror.
+if command -v strings >/dev/null; then
+    official_v=$(strings "$SWAP/scrcpy.exe" \
+        | grep -aoE 'scrcpy [0-9]+\.[0-9]+ <https://github.com/Genymobile/scrcpy>' \
+        | head -1 | awk '{print $2}' || true)
+    if [ -n "$official_v" ] && [ "$official_v" != "$SCRCYP_VERSION" ]; then
+        die "official zip bundles scrcpy $official_v but SCRCPY_VERSION=$SCRCYP_VERSION; client/server must match — bump SCRCPY_VERSION and rebuild"
+    fi
+    echo "  official bundle scrcpy client version: ${official_v:-unknown} (matches)"
+fi
 
 log "swapping adb-windows/ natives"
 cp "$SCRCYP_EXE" "$SWAP/scrcpy.exe"
