@@ -1,0 +1,10 @@
+#!/bin/sh
+# Windows resource compiler wrapper (MSVC "rc" flavour) using zig's resinator.
+# Meson detects this as ResourceCompilerType.rc because `/?` prints a Microsoft
+# Resource Compiler banner; it then invokes: rc /nologo /fo<out> <in>.
+# We inject the ARM64 target and force COFF output so lld can link it directly.
+if [ "$1" = "/?" ]; then
+    echo "Microsoft Resource Compiler (zig resinator wrapper, targets aarch64)"
+    exit 0
+fi
+exec zig rc /:target aarch64 /:output-format coff /nologo "$@"

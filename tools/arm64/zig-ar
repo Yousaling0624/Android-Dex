@@ -1,0 +1,3 @@
+#!/bin/sh
+# Archiver wrapper: zig's built-in archiver (llvm-ar compatible).
+exec zig ar "$@"

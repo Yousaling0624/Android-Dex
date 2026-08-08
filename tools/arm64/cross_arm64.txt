@@ -1,0 +1,21 @@
+# Meson cross file for scrcpy v4.1 on aarch64-windows-gnu, compiled with zig.
+# The wrapper tools (zigcc, zig-ar, ...) must be on PATH, and `zig` itself must
+# be installed. The REPO_ROOT token is substituted by the build scripts.
+[binaries]
+c = '@REPO_ROOT@/tools/arm64/zigcc'
+pkgconfig = 'pkg-config'
+cpp = '@REPO_ROOT@/tools/arm64/zigcc'
+ar = '@REPO_ROOT@/tools/arm64/zig-ar'
+ranlib = '@REPO_ROOT@/tools/arm64/zig-ranlib'
+strip = '@REPO_ROOT@/tools/arm64/zig-strip'
+windres = '@REPO_ROOT@/tools/arm64/zig-rc'
+
+[host_machine]
+system = 'windows'
+cpu_family = 'aarch64'
+cpu = 'aarch64'
+endian = 'little'
+
+[properties]
+# Host is x86_64 Linux, cannot run the produced binaries.
+needs_exe_wrapper = true

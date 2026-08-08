@@ -1,0 +1,8 @@
+#!/bin/sh
+# strip wrapper: zig objcopy --strip-all, in place (objcopy needs an explicit
+# output, so strip to a temp file and move it back).
+for f in "$@"; do
+    [ -f "$f" ] || continue
+    tmp="${f}.strip-tmp-$$"
+    zig objcopy --strip-all "$f" "$tmp" && mv "$tmp" "$f"
+done

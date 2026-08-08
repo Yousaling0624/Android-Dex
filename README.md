@@ -18,6 +18,7 @@ Mirror apps, control your phone, stream audio, manage media, launch multiple And
 | :--- | :--- |
 | **ADB Device Manager** | [Main System Project](https://github.com/Shrey113/Adb-Device-Manager-2) |
 | **Windows** | [android_dex_win.zip](https://github.com/Shrey113/Android-Dex/releases/latest/download/Android_Dex_Windows.zip) |
+| **Windows ARM64** | [Build from Actions](https://github.com/Yousaling0624/Android-Dex/actions/workflows/arm64-package.yml) — see [WINDOWS_ARM64.md](WINDOWS_ARM64.md) |
 | **Linux** | ⌛ under development |
 
 ---
@@ -44,6 +45,17 @@ Mirror apps, control your phone, stream audio, manage media, launch multiple And
 | **Audio Overlay** | **Media Preferences** |
 
 </div>
+
+---
+
+## 🪟 Windows ARM64
+
+The official Windows release is x64 only. This fork adds a **native ARM64
+package** for Windows 11 on ARM64: the scrcpy mirroring stack
+(`Build_copy/adb-windows/`) is rebuilt for `aarch64-windows-gnu` (via
+zig cross-compilation in CI) while the rest of the app runs under emulation —
+see [WINDOWS_ARM64.md](WINDOWS_ARM64.md) for downloads, details, and build
+instructions.
 
 ---
 

@@ -1,0 +1,3 @@
+#!/bin/sh
+# ranlib wrapper: zig's built-in LLVM ranlib.
+exec zig ranlib "$@"

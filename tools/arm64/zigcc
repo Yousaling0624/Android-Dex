@@ -1,0 +1,4 @@
+#!/bin/sh
+# C compiler wrapper: zig cc targeting aarch64-windows-gnu.
+# zig 0.16.0's `zig cc` (clang + lld) is used as the cross compiler.
+exec zig cc -target aarch64-windows-gnu "$@"
